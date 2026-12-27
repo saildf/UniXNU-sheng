@@ -230,15 +230,11 @@ if MACOS:
             'if(!putNumber(scaling,"RGBLayer_MinScaleFraction",1) || !putNumber(scaling,"RGBLayer_MaxScale",1) || !putNumber(scaling,"YUVLayer_MinScaleFraction",1) || !putNumber(scaling,"YUVLayer_MaxScale",1))break;',
         ),
         (
-            # GopFramebuffer mainline (UniXNU pin c24022f) publishes PreferredTimingElements and the digital output mode in this chain.
+            # Match pinned GopFramebuffer (53f49cd5 under UniXNU 24d4779e).
             '            done=setProperty("DisplayAttributes",attributes) && setProperty("Transport",transport) && setProperty("ColorElements",colors) &&\n'
-            '                 setProperty("TimingElements",timings) && setProperty("PreferredTimingElements",timings) &&\n'
-            '                 setDigitalOutMode(kDisplayColorID,kDisplayTimingID)==kIOReturnSuccess &&\n'
-            '                 setProperty("IOMFBMaxSrcPixels",source) && setProperty("IOMFBScalingLimits",scaling);',
+            '                 setProperty("TimingElements",timings) && setProperty("IOMFBMaxSrcPixels",source) && setProperty("IOMFBScalingLimits",scaling);',
             '            done=setProperty("DisplayAttributes",attributes) && setProperty("Transport",transport) && setProperty("ColorElements",colors) &&\n'
-            '                 setProperty("TimingElements",timings) && setProperty("PreferredTimingElements",timings) &&\n'
-            '                 setDigitalOutMode(kDisplayColorID,kDisplayTimingID)==kIOReturnSuccess &&\n'
-            '                 setProperty("IOMFBMaxSrcPixels",source) && setProperty("IOMFBScalingLimits",scaling) &&\n'
+            '                 setProperty("TimingElements",timings) && setProperty("IOMFBMaxSrcPixels",source) && setProperty("IOMFBScalingLimits",scaling) &&\n'
             '                 setProperty("IOMFBSupportsRotation",kOSBooleanFalse) && setProperty("SupportsRotation",kOSBooleanFalse) && setProperty("IOMFBDisableFlip",kOSBooleanTrue);',
         ),
     ]
