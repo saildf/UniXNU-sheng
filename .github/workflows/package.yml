@@ -383,3 +383,21 @@ jobs:
             ${{ steps.refs.outputs.work_dir }}/payload/payload.img
             ${{ steps.refs.outputs.work_dir }}/kernel/kernel.macho
             ${{ steps.refs.outputs.work_dir }}/package.manifest.json
+
+      - name: build ShengTabletUI companion app
+        if: inputs.os == 'macos'
+        continue-on-error: true
+        working-directory: device
+        env:
+          UNIXNU_PAGE_SIZE: ${{ steps.refs.outputs.effective_page == '4k' && '4096' || '16384' }}
+        run: python3 scripts/build-tablet-ui.py build/sheng-tablet-ui
+
+      - name: upload ShengTabletUI
+        if: inputs.os == 'macos'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheng-tablet-ui
+          retention-days: 1
+          if-no-files-found: warn
+          path: device/build/sheng-tablet-ui
