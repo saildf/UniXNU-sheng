@@ -283,6 +283,21 @@ if [ "$SKIP_EXTRACT" = 0 ] && [ -f "$DEVICE/scripts/extract-files.py" ]; then
   fi
 fi
 
+# Pre-extract fingerprint TAs (fpcsheng.mbn & keymint.mbn) before build-boot-runtime.py runs.
+# On clean CI/local checkouts, extract-sheng-firmware.py otherwise runs only during the UEFI
+# step (after the runtime addon is already sealed), leaving keymint.mbn missing and breaking
+# Touch ID enrollment. Both scripts are idempotent so the UEFI step skips re-downloading.
+if [ "$SKIP_EXTRACT" = 0 ] && [ "$OS_ARG" = "macos-27" ] && \
+   [ -f "$DEVICE/scripts/download-sheng-firmware.py" ] && \
+   [ -f "$DEVICE/scripts/extract-sheng-firmware.py" ]; then
+  if [ ! -f "$DEVICE/.cache/firmware/qcom/sm8550/sheng/fpcsheng.mbn" ] || \
+     [ ! -f "$DEVICE/.cache/firmware/qcom/sm8550/sheng/keymint.mbn" ]; then
+    UNIXNU_DEVICE="$DEVICE" python3 "$DEVICE/scripts/download-sheng-firmware.py"
+    UNIXNU_DEVICE="$DEVICE" python3 "$DEVICE/scripts/extract-sheng-firmware.py" --delete-archive
+  fi
+  export UNIXNU_REQUIRE_FINGERPRINT_TA=1
+fi
+
 run_unixnu() {
   if [ -n "$DEFCONFIG_OVERRIDE" ]; then
     python3 - "$ROOT" "$DEVICE" "$DEFCONFIG_OVERRIDE" "$@" <<'PY'
